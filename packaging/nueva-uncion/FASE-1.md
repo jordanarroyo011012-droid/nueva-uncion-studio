@@ -16,3 +16,5 @@ Quedan pendientes iconografía propia, revisión de marca residual, registro de 
 ## Escenas opcionales del kit
 
 En Herramientas → Scripts, pulsa + y abre produccion.lua en data/obs-plugins/frontend-tools/scripts de la instalación. Prueba primero en una colección nueva. El botón crea hasta seis escenas vacías en la colección activa y conserva las fuentes con nombres coincidentes. Añade cámaras y medios manualmente. La escena Publicidad no programa anuncios. En una prueba local de Lua con la API simulada, una fuente existente se conservó y dos pulsaciones crearon cinco escenas y luego cero. Falta validar en la aplicación.
+
+La primera compilación del fork falló en versionconfig.cmake al interpretar el hash como versión. El flujo comprueba el ancestro y crea la etiqueta 33.0.3 solo en el clon temporal de Actions.
