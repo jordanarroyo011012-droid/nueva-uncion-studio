@@ -1,0 +1,33 @@
+name: Publish verified NBS STUDIO DEV4 beta
+on:
+  push:
+    branches: [publish/nbs-dev4]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  beta:
+    if: github.repository == 'jordanarroyo011012-droid/nueva-uncion-studio'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify DEV4 archive and publish Windows prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/actions/artifacts/17032902408/zip" > dev4.zip
+          echo '5cc86b9cc908e7cc62f845985353cf8617e46e416109859959795babec8418ef  dev4.zip' | sha256sum -c -
+          exe=NBS-STUDIO-33.0.3-dev4-x64.exe
+          unzip dev4.zip "$exe"
+          sha256sum "$exe" > SHA256SUMS.txt
+          cat > notes.md <<'NOTES'
+          NBS STUDIO DEV4 para Windows x64. Descarga el archivo EXE de abajo. Cierra la versión anterior antes de instalar. Guarda una copia de tus escenas y perfiles.
+
+          Versión beta sin firma digital. Windows puede mostrar una advertencia. Se probaron la instalación y la desinstalación automáticas. Falta comprobar el funcionamiento con equipos reales. No incluye multistream ni radio.
+
+          Proyecto independiente basado en OBS Studio 33.0.3. Se mantienen los créditos de OBS y la licencia GPL. [Código fuente de DEV4 con submódulos](https://github.com/jordanarroyo011012-droid/nueva-uncion-studio/tree/d645ed995679b15af829703b59a146a614f745e9). Para obtener el árbol completo, clona la etiqueta nbs-dev4 con git clone --recursive --branch nbs-dev4 https://github.com/jordanarroyo011012-droid/nueva-uncion-studio.git. Los scripts de compilación y empaquetado están en .github y packaging/nueva-uncion.
+          NOTES
+          gh release create nbs-dev4 "$exe" SHA256SUMS.txt --target d645ed995679b15af829703b59a146a614f745e9 --prerelease --latest=false --title 'NBS STUDIO DEV4 · Beta para Windows x64' --notes-file notes.md
+          curl -fsSL "https://github.com/$GH_REPO/releases/download/nbs-dev4/$exe" -o public.exe
+          cmp "$exe" public.exe
