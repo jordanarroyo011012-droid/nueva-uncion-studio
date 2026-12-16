@@ -39,6 +39,7 @@ jobs:
           foreach ($file in @('bin/64bit/obs64.exe','bin/64bit/obs.dll',
               'obs-plugins/64bit/obs-outputs.dll','data/obs-studio/themes/Yami_NuevaUncion.ovt',
               'data/obs-studio/locale/es-ES.ini','data/obs-studio/locale/en-US.ini',
+              'data/obs-plugins/frontend-tools/scripts/produccion.lua',
               'portable_mode.txt','disable_updater.txt','COPYING')) {
             if (!(Test-Path "$dest/$file")) { throw "Missing $file" }
           }
