@@ -31,3 +31,81 @@
     border-color: var(--primary_lighter);
     color: rgb(255,221,153);
 }
+
+QMenuBar {
+    background-color: rgb(5,12,24);
+    border-bottom: 1px solid rgb(107,85,47);
+}
+
+QLabel#studioBrand {
+    background: transparent;
+    color: rgb(255,210,129);
+    padding: 3px 12px;
+}
+
+QDockWidget {
+    color: rgb(255,216,148);
+}
+
+QDockWidget::title {
+    background-color: rgb(11,25,46);
+    border: none;
+    border-left: 3px solid rgb(232,181,91);
+    padding: 5px 9px;
+}
+
+SceneTree::item:selected,
+SourceTree::item:selected {
+    background-color: rgb(24,61,106);
+    color: rgb(255,247,225);
+    border-left: 3px solid rgb(255,204,110);
+}
+
+#streamButton, #recordButton, #virtualCamButton, #modeSwitch, #settingsButton {
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+#streamButton {
+    background: rgb(248,195,99);
+    color: rgb(9,23,46);
+    border: 1px solid rgb(255,218,152);
+}
+
+#streamButton:hover {
+    background: rgb(255,218,147);
+}
+
+#streamButton:pressed {
+    background: rgb(213,159,65);
+}
+
+#recordButton {
+    background: rgb(36,30,48);
+    color: rgb(255,226,230);
+    border: 1px solid rgb(140,65,83);
+}
+
+#recordButton:hover {
+    background: rgb(91,37,57);
+}
+
+#streamButton.state-active, #streamButton.state-active:hover,
+#streamButton.state-active:!hover:!pressed, #streamButton.state-active:hover:!pressed {
+    background: rgb(88,228,185);
+    color: rgb(5,32,36);
+    border-color: rgb(88,228,185);
+}
+
+#recordButton.state-active, #recordButton.state-active:hover,
+#recordButton.state-active:!hover:!pressed, #recordButton.state-active:hover:!pressed {
+    background: rgb(128,19,47);
+    color: rgb(255,255,255);
+    border-color: rgb(252,104,122);
+}
+
+#streamButton:disabled, #recordButton:disabled {
+    background: rgb(32,44,63);
+    color: rgb(158,170,188);
+    border-color: rgb(60,76,98);
+}

@@ -48,6 +48,10 @@
        <layout class="QHBoxLayout" name="horizontalLayout_7">
         <item>
          <widget class="QPushButton" name="streamButton">
+          <property name="icon">
+           <iconset resource="obs.qrc">
+            <normaloff>:/res/images/nu-signal.svg</normaloff>:/res/images/nu-signal.svg</iconset>
+          </property>
           <property name="enabled">
            <bool>true</bool>
           </property>
@@ -111,6 +115,10 @@
         </property>
         <item>
          <widget class="QPushButton" name="recordButton">
+          <property name="icon">
+           <iconset resource="obs.qrc">
+            <normaloff>:/res/images/nu-record.svg</normaloff>:/res/images/nu-record.svg</iconset>
+          </property>
           <property name="enabled">
            <bool>true</bool>
           </property>

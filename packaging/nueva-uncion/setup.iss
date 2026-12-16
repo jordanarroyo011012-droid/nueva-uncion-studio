@@ -1,13 +1,14 @@
 ﻿[Setup]
 AppId=NuevaUncionStudio-x64
 AppName=Nueva Unción Studio
-AppVersion=33.0.3-dev
+SetupIconFile=..\..\frontend\cmake\windows\obs-studio.ico
+AppVersion=33.0.3-dev2
 DefaultDirName={localappdata}\Programs\NuevaUncionStudio
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
-OutputBaseFilename=Nueva-Uncion-Studio-33.0.3-dev-x64
+OutputBaseFilename=Nueva-Uncion-Studio-33.0.3-dev2-x64
 Compression=lzma2
 SolidCompression=yes
 UninstallDisplayIcon={app}\bin\64bit\obs64.exe

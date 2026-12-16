@@ -1,7 +1,5 @@
 name: Nueva Unción Studio Windows x64
 on:
-  push:
-    branches: [dev/nueva-uncion-fase-1]
   pull_request:
     branches: [stable/33.0.3]
   workflow_dispatch:

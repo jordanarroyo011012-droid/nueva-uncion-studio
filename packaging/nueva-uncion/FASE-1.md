@@ -7,11 +7,11 @@ El frontend C++/Qt usa una variante de Yami. Se mantienen libobs, módulos, trad
 ## Verificación
 
 - Linux local. Pasaron git diff --check, lectura YAML y XML, comprobación del identificador del tema y claves en es-ES y en-US. No hay compilador MSVC local.
-- El primer push devolvió HTTP 403. Se recuperó el acceso y se subió la rama estable. Al subir la rama de desarrollo con Actions habilitado, revisar Nueva Unción Studio Windows x64. Compila con la acción original e Inno Setup 6, instala, comprueba archivos y desinstala. El artefacto solo se carga si esos pasos pasan.
+- El primer push devolvió HTTP 403. Se recuperó el acceso y se subió la rama estable. Al actualizar el PR con Actions habilitado, revisar Nueva Unción Studio Windows x64. Compila con la acción original e Inno Setup 6, instala, comprueba archivos y desinstala. El artefacto solo se carga si esos pasos pasan.
 - Antes de distribuir, probar el EXE en Windows 10 y 11 x64 limpios sin OBS. Verificar dependencias de Visual C++, inicio desde el acceso directo, español e inglés, cambio de tema, modo estudio, cámara, micrófono, captura, navegador, cámara virtual y plugins. Reiniciar y confirmar persistencia y aislamiento de perfiles. Probar desinstalación y coexistencia con OBS.
 - Grabar y reproducir muestras a 1280×720, 1920×1080 y 3840×2160 con hardware compatible. Verificar sincronización y fotogramas perdidos. Probar RTMP privado. OAuth puede requerir credenciales propias. Registrar sistema, GPU, controlador, pasos, resultado y log sin claves.
 
-Quedan pendientes iconografía propia, revisión de marca residual, registro de componentes del sistema, pruebas de regresión y firma. Las salidas simultáneas para Facebook, YouTube, Twitch, TikTok, Instagram y RTMP, Shoutcast/Icecast, comerciales, programación y empaquetado macOS corresponden a fases posteriores.
+Quedan pendientes revisión de marca residual, registro de componentes del sistema, pruebas de regresión y firma. Las salidas simultáneas para Facebook, YouTube, Twitch, TikTok, Instagram y RTMP, Shoutcast/Icecast, comerciales, programación y empaquetado macOS corresponden a fases posteriores.
 
 ## Escenas opcionales del kit
 

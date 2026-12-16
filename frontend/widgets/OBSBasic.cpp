@@ -58,6 +58,8 @@
 #include <qt-wrappers.hpp>
 
 #include <QActionGroup>
+#include <QLabel>
+#include <QMenuBar>
 #include <QThread>
 #include <QWidgetAction>
 
@@ -137,6 +139,14 @@ OBSBasic::OBSBasic(QWidget *parent) : OBSMainWindow(parent), undo_s(ui), ui(new 
 	api = InitializeAPIInterface(this);
 
 	ui->setupUi(this);
+#ifdef _WIN32
+	auto *brand = new QLabel(ui->menubar);
+	brand->setObjectName("studioBrand");
+	brand->setText(QStringLiteral("<img src=':/res/images/obs.png' width='18' height='18' />"
+				      "&nbsp; <b>NUEVA UNCIÓN</b> &nbsp;STUDIO"));
+	brand->setAccessibleName(QStringLiteral("Nueva Unción Studio"));
+	ui->menubar->setCornerWidget(brand, Qt::TopRightCorner);
+#endif
 	ui->previewDisabledWidget->setVisible(false);
 
 	/* Set up streaming connections */
