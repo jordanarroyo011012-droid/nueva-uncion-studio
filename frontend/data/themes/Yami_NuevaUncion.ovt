@@ -11,9 +11,9 @@
     --grey2: rgb(74,94,118);
     --grey3: rgb(46,66,91);
     --grey4: rgb(30,48,73);
-    --grey5: rgb(20,34,54);
-    --grey6: rgb(13,23,38);
-    --grey7: rgb(8,14,24);
+    --grey5: rgb(32,42,57);
+    --grey6: rgb(17,25,37);
+    --grey7: rgb(9,14,23);
     --grey8: rgb(5,7,10);
 
     --primary: rgb(28,67,112);
@@ -39,7 +39,7 @@ QMenuBar {
 
 QLabel#studioBrand {
     background: transparent;
-    color: rgb(255,210,129);
+    color: rgb(231,235,243);
     padding: 3px 12px;
 }
 
@@ -50,7 +50,7 @@ QDockWidget {
 QDockWidget::title {
     background-color: rgb(11,25,46);
     border: none;
-    border-left: 3px solid rgb(232,181,91);
+    border-left: 3px solid rgb(214,178,107);
     padding: 5px 9px;
 }
 
@@ -67,7 +67,7 @@ SourceTree::item:selected {
 }
 
 #streamButton {
-    background: rgb(248,195,99);
+    background: rgb(211,176,106);
     color: rgb(9,23,46);
     border: 1px solid rgb(255,218,152);
 }
@@ -108,4 +108,41 @@ SourceTree::item:selected {
     background: rgb(32,44,63);
     color: rgb(158,170,188);
     border-color: rgb(60,76,98);
+}
+
+QToolBar#studioHeader {
+    background-color: rgb(17,25,37);
+    border: none;
+    border-bottom: 1px solid rgb(41,51,68);
+    padding: 4px 10px;
+    spacing: 6px;
+}
+
+#studioHeader QLabel {
+    background: transparent;
+}
+
+QLabel#studioStatus {
+    color: rgb(164,175,192);
+    padding-right: 12px;
+    font-weight: bold;
+}
+
+#studioHeader QPushButton {
+    color: rgb(231,200,135);
+    background-color: rgb(32,42,57);
+    border: 1px solid rgb(122,102,67);
+    border-radius: 5px;
+    padding: 4px 12px;
+}
+
+#studioHeader QPushButton:hover {
+    background-color: rgb(52,65,84);
+}
+
+.label-preview-title {
+    background-color: rgb(9,14,23);
+    color: rgb(174,185,203);
+    font-size: var(--font_base);
+    padding: 3px;
 }
