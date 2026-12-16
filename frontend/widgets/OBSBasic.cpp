@@ -58,6 +58,9 @@
 #include <qt-wrappers.hpp>
 
 #include <QActionGroup>
+#include <QLabel>
+#include <QPushButton>
+#include <QToolBar>
 #include <QThread>
 #include <QWidgetAction>
 
@@ -246,6 +249,69 @@ OBSBasic::OBSBasic(QWidget *parent) : OBSMainWindow(parent), undo_s(ui), ui(new 
 	resizeDocks({ui->scenesDock, ui->sourcesDock}, {sideDockWidth, sideDockWidth}, Qt::Horizontal);
 	addDockWidget(Qt::BottomDockWidgetArea, controlsDock);
 
+#ifdef _WIN32
+	auto *header = new QToolBar(QStringLiteral("NBS STUDIO"), this);
+	header->setObjectName("studioHeader");
+	header->setMovable(false);
+	header->setFloatable(false);
+	addToolBar(Qt::TopToolBarArea, header);
+	auto *logo = new QLabel(header);
+	logo->setPixmap(QIcon(":/res/images/obs.png").pixmap(36, 36));
+	header->addWidget(logo);
+	auto *brand = new QLabel(QStringLiteral("<b>NBS STUDIO</b><br>"
+					       "<small>BROADCAST &amp; PRODUCTION</small>"), header);
+	brand->setObjectName("studioBrand");
+	header->addWidget(brand);
+
+	auto *userSettings = App()->GetUserConfig();
+	const bool savedLayout = config_has_user_value(userSettings, "BasicWindow", "NULayout");
+	auto *layoutButton = new QPushButton(savedLayout ? QTStr("NU.Restore") : QTStr("NU.Production"), header);
+	header->addWidget(layoutButton);
+	connect(layoutButton, &QPushButton::clicked, this,
+		[this, layoutButton, userSettings]() {
+			const char *saved = config_get_string(userSettings, "BasicWindow", "NULayout");
+			const QByteArray previous = saved ? QByteArray::fromBase64(saved) : QByteArray();
+			if (!previous.isEmpty()) {
+				restoreState(previous);
+				SetPreviewProgramMode(config_get_bool(userSettings, "BasicWindow", "NUStudio"));
+				config_remove_value(userSettings, "BasicWindow", "NULayout");
+				config_remove_value(userSettings, "BasicWindow", "NUStudio");
+				layoutButton->setText(QTStr("NU.Production"));
+				return;
+			}
+
+			config_set_string(userSettings, "BasicWindow", "NULayout", saveState().toBase64().constData());
+			bool studio = IsPreviewProgramMode();
+			config_set_bool(userSettings, "BasicWindow", "NUStudio", studio);
+			if (!studio)
+				SetPreviewProgramMode(true);
+
+			QList<QDockWidget *> row{ui->scenesDock, ui->sourcesDock, ui->mixerDock, controlsDock};
+			for (auto *dock : row) {
+				removeDockWidget(dock);
+				addDockWidget(Qt::BottomDockWidgetArea, dock);
+				dock->setFloating(false);
+				dock->show();
+			}
+			ui->transitionsDock->setFloating(false);
+			tabifyDockWidget(ui->mixerDock, ui->transitionsDock);
+			ui->transitionsDock->show();
+			ui->mixerDock->raise();
+			resizeDocks(row, {width() / 5, width() / 5, width() * 2 / 5, width() / 5}, Qt::Horizontal);
+			layoutButton->setText(QTStr("NU.Restore"));
+		});
+
+	auto *status = new QLabel(QStringLiteral("●  OFFLINE"), header);
+	status->setObjectName("studioStatus");
+	status->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+	status->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+	header->addWidget(status);
+	connect(this, &OBSBasic::StreamingStarted, status, [status] {
+		status->setText(QStringLiteral("<b style='color:#ff6666'>●  LIVE</b>"));
+	});
+	connect(this, &OBSBasic::StreamingStopped, status, [status] { status->setText(QStringLiteral("●  OFFLINE")); });
+#endif
+
 	startingDockLayout = saveState();
 
 	statsDock = new OBSDock();
@@ -337,7 +403,7 @@ OBSBasic::OBSBasic(QWidget *parent) : OBSMainWindow(parent), undo_s(ui), ui(new 
 	installEventFilter(shortcutFilter);
 
 	stringstream name;
-	name << "OBS " << App()->GetVersionString();
+	name << "NBS STUDIO " << App()->GetVersionString();
 	blog(LOG_INFO, "%s", name.str().c_str());
 	blog(LOG_INFO, "---------------------------------");
 
@@ -1982,9 +2048,9 @@ void OBSBasic::UpdateTitleBar()
 	const char *profile = config_get_string(App()->GetUserConfig(), "Basic", "Profile");
 	const char *sceneCollection = config_get_string(App()->GetUserConfig(), "Basic", "SceneCollection");
 
-	name << "OBS ";
+	name << "NBS STUDIO ";
 	if (previewProgramMode) {
-		name << "Studio ";
+		name << "(" << Str("Basic.TogglePreviewProgramMode") << ") ";
 	}
 
 	name << App()->GetVersionString(false);

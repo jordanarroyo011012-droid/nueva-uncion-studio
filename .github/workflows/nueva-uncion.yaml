@@ -1,0 +1,61 @@
+name: NBS STUDIO Windows x64
+on:
+  pull_request:
+    branches: [stable/33.0.3]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    runs-on: windows-2025-vs2026
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      - name: Identify upstream base in tagless forks
+        shell: pwsh
+        run: |
+          $base = "f2aa9ce69caa7239ef26660b5889de4f53d9880e"
+          git merge-base --is-ancestor $base HEAD
+          if ($LASTEXITCODE) { throw "Unexpected OBS base" }
+          git tag -f 33.0.3 $base
+      - uses: ./.github/actions/build-obs
+        with:
+          target: x64
+          config: RelWithDebInfo
+      - name: Build and test per-user installer
+        shell: pwsh
+        run: |
+          $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $compiler)) {
+            choco install innosetup --yes --no-progress
+            if ($LASTEXITCODE) { throw "Inno Setup installation failed" }
+          }
+          & $compiler packaging\nueva-uncion\setup.iss
+          if ($LASTEXITCODE) { throw "ISCC failed" }
+          $setup = Get-Item packaging\nueva-uncion\Output\*.exe
+          $dest = Join-Path $env:RUNNER_TEMP 'NBS STUDIO'
+          $argsInstall = @('/VERYSILENT','/NORESTART',('/DIR="{0}"' -f $dest))
+          $proc = Start-Process $setup.FullName -ArgumentList $argsInstall -Wait -PassThru
+          if ($proc.ExitCode) { throw "Setup failed: $($proc.ExitCode)" }
+          foreach ($file in @('bin/64bit/obs64.exe','bin/64bit/obs.dll',
+              'core/obs-outputs/obs-outputs.dll','data/obs-studio/themes/Yami_NuevaUncion.ovt',
+              'data/obs-studio/locale/es-ES.ini','data/obs-studio/locale/en-US.ini',
+              'core/frontend-tools/data/scripts/produccion.lua',
+              'portable_mode.txt','disable_updater.txt','COPYING')) {
+            if (!(Test-Path "$dest/$file")) { throw "Missing $file" }
+          }
+          $info = (Get-Item "$dest/bin/64bit/obs64.exe").VersionInfo
+          if ($info.ProductName -ne 'NBS STUDIO') { throw "Wrong product name" }
+          $startMenu = [Environment]::GetFolderPath('Programs')
+          if (!(Test-Path "$startMenu/NBS STUDIO.lnk")) { throw "Missing NBS shortcut" }
+          $proc = Start-Process "$dest/unins000.exe" -ArgumentList '/VERYSILENT','/NORESTART' -Wait -PassThru
+          if ($proc.ExitCode -or (Test-Path "$dest/bin/64bit/obs64.exe")) { throw "Uninstall failed" }
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: NBS-STUDIO-dev4-x64
+          path: packaging/nueva-uncion/Output/*.exe
+          if-no-files-found: error
