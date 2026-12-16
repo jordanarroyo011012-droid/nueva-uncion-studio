@@ -1,8 +1,8 @@
 @OBSThemeMeta {
-    name: 'Nueva Unción Studio';
+    name: 'NBS STUDIO';
     id: 'studio.nuevauncion.Yami.Gold';
     extends: 'com.obsproject.Yami';
-    author: 'Nueva Unción Studio';
+    author: 'NBS STUDIO';
     dark: 'true';
 }
 

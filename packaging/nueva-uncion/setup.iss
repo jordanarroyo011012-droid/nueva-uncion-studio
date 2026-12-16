@@ -1,14 +1,14 @@
 ﻿[Setup]
 AppId=NuevaUncionStudio-x64
-AppName=Nueva Unción Studio
+AppName=NBS STUDIO
 SetupIconFile=..\..\frontend\cmake\windows\obs-studio.ico
-AppVersion=33.0.3-dev3
-DefaultDirName={localappdata}\Programs\NuevaUncionStudio
+AppVersion=33.0.3-dev4
+DefaultDirName={localappdata}\Programs\NBSStudio
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
-OutputBaseFilename=Nueva-Uncion-Studio-33.0.3-dev3-x64
+OutputBaseFilename=NBS-STUDIO-33.0.3-dev4-x64
 Compression=lzma2
 SolidCompression=yes
 UninstallDisplayIcon={app}\bin\64bit\obs64.exe
@@ -24,5 +24,8 @@ Source: "..\..\COPYING"; DestDir: "{app}"
 Source: "portable_mode.txt"; DestDir: "{app}"
 Source: "disable_updater.txt"; DestDir: "{app}"
 
+[InstallDelete]
+Type: files; Name: "{userprograms}\Nueva Unción Studio.lnk"
+
 [Icons]
-Name: "{autoprograms}\Nueva Unción Studio"; Filename: "{app}\bin\64bit\obs64.exe"; WorkingDir: "{app}\bin\64bit"
+Name: "{autoprograms}\NBS STUDIO"; Filename: "{app}\bin\64bit\obs64.exe"; WorkingDir: "{app}\bin\64bit"

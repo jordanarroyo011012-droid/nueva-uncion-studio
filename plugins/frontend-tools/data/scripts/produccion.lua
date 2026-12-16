@@ -1,10 +1,10 @@
 -- SPDX-License-Identifier: GPL-2.0-or-later
--- Complemento original para el flujo de producción de Nueva Unción Studio.
+-- Complemento original para el flujo de producción de NBS STUDIO.
 obs = obslua
 local scenes = {"01 - Inicio", "02 - Presentador", "03 - Invitado", "04 - Entrevista", "05 - Publicidad", "06 - Cierre"}
 
 function script_description()
-    return "Nueva Unción Studio | Crea escenas de producción vacías en la colección activa sin reemplazar escenas existentes. Configura las cámaras y demás fuentes manualmente."
+    return "NBS STUDIO | Crea escenas de producción vacías en la colección activa sin reemplazar escenas existentes. Configura las cámaras y demás fuentes manualmente."
 end
 
 local function crear_escenas(props, prop)
