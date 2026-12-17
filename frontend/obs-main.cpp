@@ -1061,7 +1061,7 @@ int main(int argc, char *argv[])
 			exit(0);
 
 		} else if (arg_is(argv[i], "--version", "-V")) {
-			std::cout << "AirShift Studio - " << App()->GetVersionString(false) << "\n";
+			std::cout << "AirShift Studio - " << obs_get_version_string() << "\n";
 			exit(0);
 		}
 	}

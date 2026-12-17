@@ -4,7 +4,8 @@
 #include "OBSBasicStatusBar.hpp"
 
 #include <QDateTime>
-#include <QFile>
+#include <QTabBar>
+#include <QStackedWidget>
 #include <QMenu>
 #include <QPlainTextEdit>
 #include <QTimer>
@@ -133,7 +134,9 @@ void OBSBasic::CreateAirShiftWorkspace()
 	tools->setIconSize(QSize(16, 16));
 	ui->verticalLayout->insertWidget(0, tools);
 	tools->addAction(airIcon("studio"), QTStr("Air.Live"), this, &OBSBasic::ApplyAirShiftLayout);
-	tools->addAction(airIcon("scenes"), QTStr("Air.Editor"), ui->actionEditTransform, &QAction::trigger);
+	auto *editor = tools->addAction(airIcon("scenes"), QTStr("Air.Editor"), ui->actionEditTransform, &QAction::trigger);
+	editor->setEnabled(ui->actionEditTransform->isEnabled());
+	connect(ui->actionEditTransform, &QAction::enabledChanged, editor, &QAction::setEnabled);
 	tools->addAction(airIcon("media"), QTStr("Air.Graphics"), ui->actionAddSource, &QAction::trigger);
 	tools->addAction(airIcon("settings"), QTStr("Air.Audio"), this, &OBSBasic::on_actionAdvAudioProperties_triggered);
 
@@ -144,8 +147,8 @@ void OBSBasic::CreateAirShiftWorkspace()
 	picker->setAccessibleName(QTStr("Basic.Main.Scenes"));
 	connect(ui->scenes, &QListWidget::currentRowChanged, picker, &QComboBox::setCurrentIndex);
 	connect(picker, &QComboBox::activated, this, [this](int row) { ui->scenes->setCurrentRow(row); });
-	auto *signal = new QLabel("<span style='color:#00C853'>●</span>  " + QTStr("Air.Preview"), ui->previewContainer);
-	previewTools->addWidget(signal);
+	auto *previewTitle = new QLabel("<span style='color:#00C853'>●</span>  " + QTStr("Air.Preview"), ui->previewContainer);
+	previewTools->addWidget(previewTitle);
 	previewTools->addWidget(picker, 1);
 	auto *full = new QPushButton(airIcon("full"), QString(), ui->previewContainer);
 	full->setToolTip(QTStr("Air.Full"));
@@ -156,6 +159,7 @@ void OBSBasic::CreateAirShiftWorkspace()
 	ui->previewTextLayout->insertLayout(0, previewTools);
 	ui->previewTextLayout->setContentsMargins(2, 2, 2, 2);
 
+	ui->scenesToolbar->addAction(airIcon("scenes"), QTStr("Duplicate"), this, &OBSBasic::DuplicateSelectedScene);
 	auto *controls = controlsDock->widget();
 	controlsDock->setWindowTitle(QTStr("Air.Controls"));
 	auto addSettings = [this, controls](const char *label, const QString &section) {
@@ -167,6 +171,7 @@ void OBSBasic::CreateAirShiftWorkspace()
 	addSettings("Air.StreamSettings", "stream");
 	addSettings("Air.RecordSettings", "record");
 	auto *state = new QLabel(controls);
+	state->setTextFormat(Qt::RichText);
 	state->setObjectName("airState");
 	controls->layout()->addWidget(state);
 	auto *footer = new QLabel(ui->statusbar);
@@ -177,61 +182,66 @@ void OBSBasic::CreateAirShiftWorkspace()
 	auto *panel = new QWidget(activityDock);
 	auto *layout = new QVBoxLayout(panel);
 	layout->setContentsMargins(3, 3, 3, 3);
-	auto *logs = new QPlainTextEdit(panel);
-	logs->setReadOnly(true);
-	logs->setMaximumBlockCount(200);
-	logs->setLineWrapMode(QPlainTextEdit::NoWrap);
+	auto *filters = new QTabBar(panel);
+	filters->setExpanding(false);
+	filters->addTab(QTStr("Air.All"));
+	filters->addTab(QTStr("Air.Stream"));
+	filters->addTab(QTStr("Air.Record"));
+	filters->addTab(QTStr("Air.System"));
+	auto *pages = new QStackedWidget(panel);
+	QList<QPlainTextEdit *> history;
+	for (int i = 0; i < filters->count(); ++i) {
+		auto *view = new QPlainTextEdit(pages);
+		view->setReadOnly(true);
+		view->setMaximumBlockCount(160);
+		view->setLineWrapMode(QPlainTextEdit::NoWrap);
+		pages->addWidget(view);
+		history << view;
+	}
+	connect(filters, &QTabBar::currentChanged, pages, &QStackedWidget::setCurrentIndex);
 	auto *logButton = new QPushButton(QTStr("Air.Log"), panel);
 	connect(logButton, &QPushButton::clicked, this, &OBSBasic::on_actionViewCurrentLog_triggered);
-	layout->addWidget(logs);
+	layout->addWidget(filters);
+	layout->addWidget(pages);
 	layout->addWidget(logButton);
 	activityDock->setWidget(panel);
 	addDockWidget(Qt::BottomDockWidgetArea, activityDock);
 	ui->menuDocks->addAction(activityDock->toggleViewAction());
-	auto append = [logs](const QString &message) {
-		logs->appendPlainText(QTime::currentTime().toString("HH:mm:ss  ") + message);
+	auto append = [history](int channel, const QString &message) {
+		QString line = QTime::currentTime().toString("HH:mm:ss  ") + message;
+		history[0]->appendPlainText(line);
+		if (channel)
+			history[channel]->appendPlainText(line);
 	};
-	connect(ui->scenes, &QListWidget::currentTextChanged, logs, [append](const QString &name) {
+	connect(App(), &OBSApp::logLineAdded, pages, [append](int level, const QString &entry) {
+		if (level <= LOG_WARNING)
+			append(3, entry.trimmed().left(240));
+	});
+	connect(ui->scenes, &QListWidget::currentTextChanged, pages, [append](const QString &name) {
 		if (!name.isEmpty())
-			append(QTStr("Basic.Main.Scenes") + " · " + name);
+			append(0, QTStr("Basic.Main.Scenes") + " · " + name);
 	});
-	connect(this, &OBSBasic::PreviewProgramModeChanged, logs, [append](bool active) {
-		append(QTStr("Basic.TogglePreviewProgramMode") + (active ? " · ON" : " · OFF"));
+	connect(this, &OBSBasic::PreviewProgramModeChanged, pages, [append](bool active) {
+		append(3, QTStr("Basic.TogglePreviewProgramMode") + (active ? " · ON" : " · OFF"));
 	});
+	connect(this, &OBSBasic::RecordingStarted, pages, [append] { append(2, "REC ●"); });
+	connect(this, &OBSBasic::RecordingStopped, pages, [append] { append(2, "REC ■"); });
+	connect(this, &OBSBasic::RecordingPaused, pages, [append] { append(2, "REC ‖"); });
+	connect(this, &OBSBasic::RecordingUnpaused, pages, [append] { append(2, "REC ▶"); });
+	connect(this, &OBSBasic::StreamingStarted, pages, [append] { append(1, "LIVE"); });
+	connect(this, &OBSBasic::StreamingStopped, pages, [append] { append(1, "OFFLINE"); });
+
 	auto *timer = new QTimer(this);
-	connect(timer, &QTimer::timeout, this, [this, state, footer, append, last = -1, offset = qint64(0)]() mutable {
+	connect(timer, &QTimer::timeout, this, [state, footer] {
 		const bool live = obs_frontend_streaming_active();
 		const bool rec = obs_frontend_recording_active();
 		const bool paused = rec && obs_frontend_recording_paused();
-		const int flags = int(live) + 2 * int(rec) + 4 * int(paused);
-		if (last != flags) {
-			QString line = QString(live ? "LIVE" : "OFFLINE") + "   •   " +
-				       (paused ? "REC ‖" : rec ? "REC ●" : "REC —");
-			state->setText(line);
-			append(line);
-			last = flags;
-		}
+		state->setText(QString(live ? "<b style='color:#00C853'>● LIVE</b>" : "○ OFFLINE") +
+			       " &nbsp; " + (paused ? "REC ‖" : rec ? "<b style='color:#E91E46'>● REC</b>" : "○ REC"));
 		obs_video_info info{};
 		if (obs_get_video_info(&info))
 			footer->setText(QString("  %1    %2 × %3    RAM %4 MB  ").arg(live ? "LIVE" : "OFFLINE")
 				.arg(info.output_width).arg(info.output_height).arg(os_get_proc_resident_size() / 1048576));
-		char dir[1024];
-		const char *file = App()->GetCurrentLog();
-		if (!file || GetAppConfigPath(dir, sizeof(dir), "obs-studio/logs") <= 0)
-			return;
-		QFile logFile(QString::fromUtf8(dir) + "/" + QString::fromUtf8(file));
-		if (!logFile.open(QIODevice::ReadOnly) || logFile.size() == offset)
-			return;
-		if (logFile.size() < offset || logFile.size() - offset > 32768)
-			offset = std::max<qint64>(0, logFile.size() - 32768);
-		logFile.seek(offset);
-		while (!logFile.atEnd()) {
-			QString entry = QString::fromUtf8(logFile.readLine(4096)).trimmed();
-			if (entry.contains("error", Qt::CaseInsensitive) || entry.contains("failed", Qt::CaseInsensitive)
-			    || entry.contains("warning", Qt::CaseInsensitive))
-				append(entry.left(240));
-		}
-		offset = logFile.pos();
 	});
 	timer->start(1000);
 }

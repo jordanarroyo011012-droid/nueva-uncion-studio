@@ -76,3 +76,6 @@ jobs:
           name: AirShift-Studio-Installer-x64
           path: packaging/nueva-uncion/Output/*.exe
           if-no-files-found: error
+      - name: Test native window, two scenes and local recording
+        shell: pwsh
+        run: ./.github/scripts/Test-AirShift.ps1
