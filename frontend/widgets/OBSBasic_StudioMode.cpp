@@ -27,6 +27,9 @@
 #include <slider-ignorewheel.hpp>
 
 #include <QToolTip>
+#include <QWidgetAction>
+#include <QStyle>
+#include <QGridLayout>
 
 void OBSBasic::CreateProgramDisplay()
 {
@@ -75,7 +78,8 @@ void OBSBasic::CreateProgramOptions()
 	QHBoxLayout *mainButtonLayout = new QHBoxLayout();
 	mainButtonLayout->setSpacing(2);
 
-	transitionButton = new QPushButton(QTStr("Transition"));
+	transitionButton = new QPushButton("▶   TAKE");
+	transitionButton->setObjectName("airTake");
 	transitionButton->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
 
 	QHBoxLayout *quickTransitionsLayout = new QHBoxLayout();
@@ -103,9 +107,57 @@ void OBSBasic::CreateProgramOptions()
 	connect(tBar, &QSlider::sliderReleased, this, &OBSBasic::TBarReleased);
 
 	layout->addStretch(0);
-	layout->addLayout(mainButtonLayout);
 	layout->addLayout(quickTransitionsLayout);
 	layout->addWidget(tBar);
+	// Preserve the first three layout slots used by AddQuickTransitionId.
+	auto *grid = new QGridLayout();
+	grid->setSpacing(3);
+	const char *types[] = {"cut_transition", "fade_transition", "slide_transition", "wipe_transition", "obs_stinger_transition"};
+	for (int i = 0; i < 5; ++i) {
+		const char *type = types[i];
+		const char *label = obs_source_get_display_name(type);
+		auto *button = new QPushButton(label ? QString::fromUtf8(label) : QString::fromUtf8(type));
+		button->setProperty("class", "air-transition");
+		button->setCheckable(true);
+		button->setAutoExclusive(true);
+		button->setEnabled(label != nullptr);
+		grid->addWidget(button, i / 2, i % 2, 1, i == 4 ? 2 : 1);
+		auto sync = [this, button, type] {
+			auto current = GetCurrentTransition();
+			button->setChecked(current && qstrcmp(obs_source_get_unversioned_id(current), type) == 0);
+		};
+		connect(this, &OBSBasic::CurrentTransitionChanged, button, sync);
+		sync();
+		connect(button, &QPushButton::clicked, this, [this, type, sync] {
+			if (ui->transitions->isEnabled()) {
+				for (const auto &uuid : transitionUuids) {
+					auto it = transitions.find(uuid);
+					if (it != transitions.end() && qstrcmp(obs_source_get_unversioned_id(it->second), type) == 0) {
+						SetCurrentTransition(QString::fromStdString(uuid));
+						return;
+					}
+				}
+				AddTransition(type);
+			}
+			sync();
+		});
+	}
+	auto *duration = new QSpinBox();
+	duration->setRange(50, 20000);
+	duration->setSuffix(" ms");
+	duration->setValue(GetTransitionDuration());
+	duration->setAccessibleName(QTStr("Basic.TransitionDuration"));
+	connect(duration, &QSpinBox::valueChanged, this, &OBSBasic::SetTransitionDuration);
+	connect(this, &OBSBasic::TransitionDurationChanged, duration, &QSpinBox::setValue);
+	auto syncDuration = [this, duration] {
+		auto current = GetCurrentTransition();
+		duration->setEnabled(current && !obs_transition_fixed(current));
+	};
+	connect(this, &OBSBasic::CurrentTransitionChanged, duration, syncDuration);
+	syncDuration();
+	grid->addWidget(duration, 3, 0, 1, 2);
+	layout->addLayout(grid);
+	layout->addLayout(mainButtonLayout);
 	layout->addStretch(0);
 
 	programOptions->setLayout(layout);
@@ -233,6 +285,62 @@ void OBSBasic::SetPreviewProgramMode(bool enabled)
 
 		programLayout->addWidget(programLabel);
 		programLayout->addWidget(program);
+		programWidget->setObjectName("airProgram");
+		programLayout->setContentsMargins(2, 2, 2, 2);
+		auto *programTools = new QHBoxLayout();
+		auto *indicator = new QLabel(programWidget);
+		auto setLive = [this, indicator] {
+			bool live = obs_frontend_streaming_active();
+			indicator->setText(live ? "<b style='color:#E91E46'>● LIVE</b>" : "OFFLINE");
+			programWidget->setProperty("live", live);
+			programWidget->style()->unpolish(programWidget);
+			programWidget->style()->polish(programWidget);
+			programWidget->update();
+		};
+		connect(this, &OBSBasic::StreamingStarted, indicator, setLive);
+		connect(this, &OBSBasic::StreamingStopped, indicator, setLive);
+		setLive();
+		programTools->addWidget(indicator);
+		programTools->addStretch();
+		auto *gain = new QPushButton(QTStr("Air.Volume"), programWidget);
+		auto *channels = new QMenu(gain);
+		gain->setMenu(channels);
+		connect(channels, &QMenu::aboutToShow, channels, [channels] {
+			channels->clear();
+			obs_enum_sources([](void *data, obs_source_t *source) {
+				if (!(obs_source_get_output_flags(source) & OBS_SOURCE_AUDIO) || !obs_source_active(source))
+					return true;
+				auto *menu = static_cast<QMenu *>(data);
+				auto *entry = new QWidgetAction(menu);
+				auto *container = new QWidget();
+				auto *row = new QHBoxLayout(container);
+				row->addWidget(new QLabel(QString::fromUtf8(obs_source_get_name(source))));
+				auto *slider = new QSlider(Qt::Horizontal);
+				slider->setRange(0, 200);
+				slider->setValue(qRound(obs_source_get_volume(source) * 100.0f));
+				const auto uuid = QByteArray(obs_source_get_uuid(source));
+				QObject::connect(slider, &QSlider::valueChanged, slider, [uuid](int value) {
+					OBSSourceAutoRelease ref = obs_get_source_by_uuid(uuid.constData());
+					if (ref)
+						obs_source_set_volume(ref, float(value) / 100.0f);
+				});
+				row->addWidget(slider);
+				entry->setDefaultWidget(container);
+				menu->addAction(entry);
+				return true;
+			}, channels);
+			if (channels->isEmpty())
+				channels->addAction(QTStr("Air.NoAudio"))->setEnabled(false);
+		});
+		programTools->addWidget(gain);
+		auto *full = new QPushButton(QIcon(":/res/images/air-full.svg"), QString(), programWidget);
+		full->setToolTip(QTStr("Air.Full"));
+		connect(full, &QPushButton::clicked, this, [this] {
+			OpenProjector(nullptr, int(QGuiApplication::screens().indexOf(screen())), ProjectorType::StudioProgram);
+		});
+		programTools->addWidget(full);
+		programLayout->addLayout(programTools);
+
 
 		programWidget->setLayout(programLayout);
 

@@ -15,6 +15,7 @@ target_sources(
     widgets/ColorSelect.cpp
     widgets/ColorSelect.hpp
     widgets/OBSBasic.cpp
+    widgets/OBSBasic_AirShift.cpp
     widgets/OBSBasic.hpp
     widgets/OBSBasic_Browser.cpp
     widgets/OBSBasic_Canvases.cpp

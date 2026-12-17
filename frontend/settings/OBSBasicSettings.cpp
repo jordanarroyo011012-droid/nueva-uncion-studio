@@ -17,6 +17,7 @@
  ******************************************************************************/
 
 #include "OBSBasicSettings.hpp"
+#include <QScrollBar>
 #include "OBSHotkeyLabel.hpp"
 #include "OBSHotkeyWidget.hpp"
 
@@ -934,6 +935,27 @@ OBSBasicSettings::OBSBasicSettings(QWidget *parent)
 	ui->audioMsg->setVisible(false);
 	ui->advancedMsg->setVisible(false);
 	ui->advancedMsg2->setVisible(false);
+}
+
+void OBSBasicSettings::SelectSection(const QString &section)
+{
+	if (section.isEmpty())
+		return;
+
+	ui->listWidget->setCurrentRow(section == "stream" ? Pages::STREAM : Pages::OUTPUT);
+	if (section == "record" || section == "replay") {
+		if (ui->outputMode->currentIndex() == 1) {
+			ui->advOutTabs->setCurrentWidget(section == "record" ? ui->advOutputRecordTab
+									    : ui->advOutputReplayTab);
+		} else {
+			QTimer::singleShot(0, this, [this, section] {
+				if (section == "record")
+					ui->simpleOutScroll->ensureWidgetVisible(ui->simpleOutRecQuality);
+				else
+					ui->simpleOutScroll->verticalScrollBar()->setValue(ui->simpleOutScroll->verticalScrollBar()->maximum());
+			});
+		}
+	}
 }
 
 OBSBasicSettings::~OBSBasicSettings()

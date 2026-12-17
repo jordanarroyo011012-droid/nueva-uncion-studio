@@ -107,7 +107,7 @@ void OBSBasic::AddScene(OBSSource source)
 	const char *name = obs_source_get_name(source);
 	obs_scene_t *scene = obs_scene_from_source(source);
 
-	QListWidgetItem *item = new QListWidgetItem(QT_UTF8(name));
+	QListWidgetItem *item = new QListWidgetItem(QIcon(":/res/images/air-studio.svg"), QT_UTF8(name));
 	SetOBSRef(item, OBSScene(scene));
 	ui->scenes->insertItem(ui->scenes->currentRow() + 1, item);
 

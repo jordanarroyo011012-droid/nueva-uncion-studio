@@ -264,6 +264,10 @@ private:
 
 	std::unique_ptr<Ui::OBSBasic> ui;
 
+	void CreateAirShiftWorkspace();
+	void ApplyAirShiftLayout();
+	void OpenAirShiftSettings(const QString &section);
+	QPointer<QDockWidget> activityDock;
 	void OnEvent(enum obs_frontend_event event);
 
 	bool InitBasicConfigDefaults();
