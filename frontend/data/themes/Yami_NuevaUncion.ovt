@@ -7,142 +7,121 @@
 }
 
 @OBSThemeVars {
-    --grey1: rgb(105,125,149);
-    --grey2: rgb(74,94,118);
-    --grey3: rgb(46,66,91);
-    --grey4: rgb(30,48,73);
-    --grey5: rgb(32,42,57);
-    --grey6: rgb(17,25,37);
-    --grey7: rgb(9,14,23);
-    --grey8: rgb(5,7,10);
-
-    --primary: rgb(28,67,112);
-    --primary_light: rgb(41,86,139);
-    --primary_lighter: rgb(237,195,112);
-    --primary_dark: rgb(17,44,81);
-    --primary_darker: rgb(10,29,55);
-
-    --tab_border_selected: var(--primary_lighter);
-    --input_border_focus: var(--primary_lighter);
-    --button_border_focus: var(--primary_lighter);
+    --grey1: #6686AC;
+    --grey2: #395578;
+    --grey3: #2B4364;
+    --grey4: #213555;
+    --grey5: #152641;
+    --grey6: #101C2E;
+    --grey7: #080F1C;
+    --grey8: #050A14;
+    --text: #FFFFFF;
+    --text_light: #FFFFFF;
+    --primary: #084993;
+    --primary_light: #1863B4;
+    --primary_lighter: #00CFFF;
+    --primary_dark: #103967;
+    --primary_darker: #0D2241;
+    --tab_border_selected: #009DFF;
+    --input_border_focus: #00CFFF;
+    --button_border_focus: #00CFFF;
+    --border_radius: 6px;
 }
 
-.button-primary {
-    border-color: var(--primary_lighter);
-    color: rgb(255,221,153);
+#studioHeader, #airTools, #airRail, QMenuBar, QStatusBar {
+    background: #080F1C;
+    border: none;
+    spacing: 5px;
 }
 
-QMenuBar {
-    background-color: rgb(5,12,24);
-    border-bottom: 1px solid rgb(107,85,47);
+#studioHeader {
+    padding: 3px 8px;
+    border-bottom: 1px solid #213555;
 }
 
-QLabel#studioBrand {
+#studioBrand {
+    color: #FFFFFF;
+    font-size: var(--font_large);
+    padding: 0px 14px 0px 4px;
+}
+
+#airRail {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #101C2E, stop:0.88 #080F1C, stop:1 #31157A);
+    padding: 4px;
+    border-right: 1px solid #213555;
+}
+
+#airRail QToolButton, #airTools QToolButton, #studioHeader QToolButton, #studioHeader QPushButton {
+    border: 1px solid #1D3050;
+    border-radius: 7px;
+    background: #101C2E;
+    padding: 6px 9px;
+    color: #FFFFFF;
+}
+
+#airRail QToolButton {
     background: transparent;
-    color: rgb(231,235,243);
-    padding: 3px 12px;
+    border-color: transparent;
+    padding: 9px 6px;
 }
 
-QDockWidget {
-    color: rgb(255,216,148);
+#airRail QToolButton:hover, #airTools QToolButton:hover, #studioHeader QPushButton:hover,
+#studioHeader QPushButton:checked, QToolButton#airProduction {
+    border: 1px solid #009DFF;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #125BA8, stop:1 #102448);
 }
+
+#studioHeader QToolButton#airProduction { padding-right: 20px; }
 
 QDockWidget::title {
-    background-color: rgb(11,25,46);
-    border: none;
-    border-left: 3px solid rgb(214,178,107);
-    padding: 5px 9px;
+    color: #FFFFFF;
+    padding: 6px 9px;
+    border: 1px solid #233959;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #192A47, stop:1 #101C2E);
 }
 
-SceneTree::item:selected,
-SourceTree::item:selected {
-    background-color: rgb(24,61,106);
-    color: rgb(255,247,225);
-    border-left: 3px solid rgb(255,204,110);
+SceneTree::item:selected, SourceTree::item:selected {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #084993, stop:1 #102448);
+    border: 1px solid #009DFF;
+    border-radius: 5px;
+    color: #FFFFFF;
 }
 
-#streamButton, #recordButton, #virtualCamButton, #modeSwitch, #settingsButton {
-    border-radius: 6px;
+#previewContainer, #airProgram {
+    border: 1px solid #00CFFF;
+    border-radius: 9px;
+    background: #080F1C;
+}
+
+#airProgram { border-color: #823BFF; }
+#airProgram[live="true"] { border-color: #E91E46; }
+.label-preview-title { font-size: var(--font_base); color: #FFFFFF; }
+.air-transition { padding: 4px; border: 1px solid #2B4364; }
+.air-transition:checked { border-color: #00CFFF; background: #103967; }
+
+#airTake, #streamButton, #recordButton {
+    border-radius: 7px;
+    color: #FFFFFF;
     font-weight: bold;
+    padding: 8px;
+    border: 1px solid #823BFF;
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #007BE7, stop:1 #823BFF);
 }
 
 #streamButton {
-    background: rgb(211,176,106);
-    color: rgb(9,23,46);
-    border: 1px solid rgb(255,218,152);
-}
-
-#streamButton:hover {
-    background: rgb(255,218,147);
-}
-
-#streamButton:pressed {
-    background: rgb(213,159,65);
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #00A748, stop:1 #006930);
+    border-color: #00C853;
 }
 
 #recordButton {
-    background: rgb(36,30,48);
-    color: rgb(255,226,230);
-    border: 1px solid rgb(140,65,83);
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #E91E46, stop:1 #990934);
+    border-color: #FF466A;
 }
 
-#recordButton:hover {
-    background: rgb(91,37,57);
-}
-
-#streamButton.state-active, #streamButton.state-active:hover,
-#streamButton.state-active:!hover:!pressed, #streamButton.state-active:hover:!pressed {
-    background: rgb(88,228,185);
-    color: rgb(5,32,36);
-    border-color: rgb(88,228,185);
-}
-
-#recordButton.state-active, #recordButton.state-active:hover,
-#recordButton.state-active:!hover:!pressed, #recordButton.state-active:hover:!pressed {
-    background: rgb(128,19,47);
-    color: rgb(255,255,255);
-    border-color: rgb(252,104,122);
-}
-
-#streamButton:disabled, #recordButton:disabled {
-    background: rgb(32,44,63);
-    color: rgb(158,170,188);
-    border-color: rgb(60,76,98);
-}
-
-QToolBar#studioHeader {
-    background-color: rgb(17,25,37);
-    border: none;
-    border-bottom: 1px solid rgb(41,51,68);
-    padding: 4px 10px;
-    spacing: 6px;
-}
-
-#studioHeader QLabel {
-    background: transparent;
-}
-
-QLabel#studioStatus {
-    color: rgb(164,175,192);
-    padding-right: 12px;
-    font-weight: bold;
-}
-
-#studioHeader QPushButton {
-    color: rgb(231,200,135);
-    background-color: rgb(32,42,57);
-    border: 1px solid rgb(122,102,67);
-    border-radius: 5px;
-    padding: 4px 12px;
-}
-
-#studioHeader QPushButton:hover {
-    background-color: rgb(52,65,84);
-}
-
-.label-preview-title {
-    background-color: rgb(9,14,23);
-    color: rgb(174,185,203);
-    font-size: var(--font_base);
-    padding: 3px;
-}
+#airTake:hover, #streamButton:hover, #recordButton:hover { border-color: #FFFFFF; }
+#streamButton.state-active:!hover:!pressed, #recordButton.state-active:!hover:!pressed { background: #44162D; }
+#airTake:disabled, #streamButton:disabled, #recordButton:disabled { background: #172640; color: #8592AA; }
+#airState { background: #101C2E; border-radius: 6px; padding: 9px; font-weight: bold; }
+#airActivity QPlainTextEdit { background: #080F1C; color: #DCE9FF; border: none; }

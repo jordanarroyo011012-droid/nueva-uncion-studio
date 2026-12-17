@@ -1,7 +1,7 @@
 name: AirShift Studio Windows x64
 on:
-  pull_request:
-    branches: [stable/33.0.3]
+  push:
+    branches: [dev/airshift-studio]
   workflow_dispatch:
 
 permissions:
@@ -26,6 +26,23 @@ jobs:
         with:
           target: x64
           config: RelWithDebInfo
+      - name: Prepare standalone portable distribution
+        shell: pwsh
+        run: |
+          $dir = "build_x64/install"
+          Copy-Item COPYING,packaging/nueva-uncion/portable_mode.txt,packaging/nueva-uncion/disable_updater.txt $dir
+          Set-Content "$dir/AirShift Studio.cmd" '@echo off','cd /d "%~dp0bin\64bit"','start "" obs64.exe --portable --disable-updater' -Encoding ascii
+          $bin = Resolve-Path "$dir/bin/64bit"
+          $test = Start-Process "$bin/obs64.exe" -WorkingDirectory $bin -ArgumentList '--version' -PassThru
+          if (!$test.WaitForExit(30000) -or $test.ExitCode) { throw "Runtime startup failed" }
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: AirShift-Studio-Portable-x64
+          path: build_x64/install/
+          if-no-files-found: error
+      - name: Remove portable launcher from installer inputs
+        shell: pwsh
+        run: Remove-Item 'build_x64/install/AirShift Studio.cmd','build_x64/install/COPYING','build_x64/install/portable_mode.txt','build_x64/install/disable_updater.txt'
       - name: Build and test per-user installer
         shell: pwsh
         run: |
@@ -51,11 +68,11 @@ jobs:
           $info = (Get-Item "$dest/bin/64bit/obs64.exe").VersionInfo
           if ($info.ProductName -ne 'AirShift Studio') { throw "Wrong product name" }
           $startMenu = [Environment]::GetFolderPath('Programs')
-          if (!(Test-Path "$startMenu/AirShift Studio.lnk")) { throw "Missing NBS shortcut" }
+          if (!(Test-Path "$startMenu/AirShift Studio.lnk")) { throw "Missing AirShift shortcut" }
           $proc = Start-Process "$dest/unins000.exe" -ArgumentList '/VERYSILENT','/NORESTART' -Wait -PassThru
           if ($proc.ExitCode -or (Test-Path "$dest/bin/64bit/obs64.exe")) { throw "Uninstall failed" }
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: NBS-STUDIO-dev4-x64
+          name: AirShift-Studio-Installer-x64
           path: packaging/nueva-uncion/Output/*.exe
           if-no-files-found: error
