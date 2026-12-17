@@ -1,14 +1,14 @@
 ﻿[Setup]
 AppId=NuevaUncionStudio-x64
-AppName=NBS STUDIO
+AppName=AirShift Studio
 SetupIconFile=..\..\frontend\cmake\windows\obs-studio.ico
-AppVersion=33.0.3-dev4
-DefaultDirName={localappdata}\Programs\NBSStudio
+AppVersion=33.0.3-preview1
+DefaultDirName={localappdata}\Programs\AirShiftStudio
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
-OutputBaseFilename=NBS-STUDIO-33.0.3-dev4-x64
+OutputBaseFilename=AirShift-Studio-33.0.3-preview1-x64
 Compression=lzma2
 SolidCompression=yes
 UninstallDisplayIcon={app}\bin\64bit\obs64.exe
@@ -25,7 +25,8 @@ Source: "portable_mode.txt"; DestDir: "{app}"
 Source: "disable_updater.txt"; DestDir: "{app}"
 
 [InstallDelete]
+Type: files; Name: "{userprograms}\NBS STUDIO.lnk"
 Type: files; Name: "{userprograms}\Nueva Unción Studio.lnk"
 
 [Icons]
-Name: "{autoprograms}\NBS STUDIO"; Filename: "{app}\bin\64bit\obs64.exe"; WorkingDir: "{app}\bin\64bit"
+Name: "{autoprograms}\AirShift Studio"; Filename: "{app}\bin\64bit\obs64.exe"; WorkingDir: "{app}\bin\64bit"

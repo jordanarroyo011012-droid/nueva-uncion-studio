@@ -1,4 +1,4 @@
-name: NBS STUDIO Windows x64
+name: AirShift Studio Windows x64
 on:
   pull_request:
     branches: [stable/33.0.3]
@@ -37,7 +37,7 @@ jobs:
           & $compiler packaging\nueva-uncion\setup.iss
           if ($LASTEXITCODE) { throw "ISCC failed" }
           $setup = Get-Item packaging\nueva-uncion\Output\*.exe
-          $dest = Join-Path $env:RUNNER_TEMP 'NBS STUDIO'
+          $dest = Join-Path $env:RUNNER_TEMP 'AirShift Studio'
           $argsInstall = @('/VERYSILENT','/NORESTART',('/DIR="{0}"' -f $dest))
           $proc = Start-Process $setup.FullName -ArgumentList $argsInstall -Wait -PassThru
           if ($proc.ExitCode) { throw "Setup failed: $($proc.ExitCode)" }
@@ -49,9 +49,9 @@ jobs:
             if (!(Test-Path "$dest/$file")) { throw "Missing $file" }
           }
           $info = (Get-Item "$dest/bin/64bit/obs64.exe").VersionInfo
-          if ($info.ProductName -ne 'NBS STUDIO') { throw "Wrong product name" }
+          if ($info.ProductName -ne 'AirShift Studio') { throw "Wrong product name" }
           $startMenu = [Environment]::GetFolderPath('Programs')
-          if (!(Test-Path "$startMenu/NBS STUDIO.lnk")) { throw "Missing NBS shortcut" }
+          if (!(Test-Path "$startMenu/AirShift Studio.lnk")) { throw "Missing NBS shortcut" }
           $proc = Start-Process "$dest/unins000.exe" -ArgumentList '/VERYSILENT','/NORESTART' -Wait -PassThru
           if ($proc.ExitCode -or (Test-Path "$dest/bin/64bit/obs64.exe")) { throw "Uninstall failed" }
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a

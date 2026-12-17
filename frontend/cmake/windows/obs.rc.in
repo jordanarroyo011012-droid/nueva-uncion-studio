@@ -8,12 +8,12 @@ BEGIN
   BEGIN
     BLOCK "040904B0"
     BEGIN
-      VALUE "CompanyName", "NBS STUDIO"
-      VALUE "FileDescription", "NBS STUDIO"
+      VALUE "CompanyName", "AirShift Studio"
+      VALUE "FileDescription", "AirShift Studio"
       VALUE "FileVersion", "${OBS_VERSION_CANONICAL}"
       VALUE "InternalName", "obs"
       VALUE "OriginalFilename", "obs"
-      VALUE "ProductName", "NBS STUDIO"
+      VALUE "ProductName", "AirShift Studio"
       VALUE "ProductVersion", "${OBS_VERSION_CANONICAL}"
       VALUE "Comments", "Free and open source software for video recording and live streaming"
       VALUE "LegalCopyright", "${OBS_LEGAL_COPYRIGHT}"

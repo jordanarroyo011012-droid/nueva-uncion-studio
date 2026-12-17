@@ -250,7 +250,7 @@ OBSBasic::OBSBasic(QWidget *parent) : OBSMainWindow(parent), undo_s(ui), ui(new 
 	addDockWidget(Qt::BottomDockWidgetArea, controlsDock);
 
 #ifdef _WIN32
-	auto *header = new QToolBar(QStringLiteral("NBS STUDIO"), this);
+	auto *header = new QToolBar(QStringLiteral("AirShift Studio"), this);
 	header->setObjectName("studioHeader");
 	header->setMovable(false);
 	header->setFloatable(false);
@@ -258,7 +258,7 @@ OBSBasic::OBSBasic(QWidget *parent) : OBSMainWindow(parent), undo_s(ui), ui(new 
 	auto *logo = new QLabel(header);
 	logo->setPixmap(QIcon(":/res/images/obs.png").pixmap(36, 36));
 	header->addWidget(logo);
-	auto *brand = new QLabel(QStringLiteral("<b>NBS STUDIO</b><br>"
+	auto *brand = new QLabel(QStringLiteral("<b>AirShift Studio</b><br>"
 					       "<small>BROADCAST &amp; PRODUCTION</small>"), header);
 	brand->setObjectName("studioBrand");
 	header->addWidget(brand);
@@ -403,7 +403,7 @@ OBSBasic::OBSBasic(QWidget *parent) : OBSMainWindow(parent), undo_s(ui), ui(new 
 	installEventFilter(shortcutFilter);
 
 	stringstream name;
-	name << "NBS STUDIO " << App()->GetVersionString();
+	name << "AirShift Studio " << App()->GetVersionString();
 	blog(LOG_INFO, "%s", name.str().c_str());
 	blog(LOG_INFO, "---------------------------------");
 
@@ -2048,7 +2048,7 @@ void OBSBasic::UpdateTitleBar()
 	const char *profile = config_get_string(App()->GetUserConfig(), "Basic", "Profile");
 	const char *sceneCollection = config_get_string(App()->GetUserConfig(), "Basic", "SceneCollection");
 
-	name << "NBS STUDIO ";
+	name << "AirShift Studio ";
 	if (previewProgramMode) {
 		name << "(" << Str("Basic.TogglePreviewProgramMode") << ") ";
 	}

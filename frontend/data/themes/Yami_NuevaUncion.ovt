@@ -1,8 +1,8 @@
 @OBSThemeMeta {
-    name: 'NBS STUDIO';
+    name: 'AirShift Studio';
     id: 'studio.nuevauncion.Yami.Gold';
     extends: 'com.obsproject.Yami';
-    author: 'NBS STUDIO';
+    author: 'AirShift Studio';
     dark: 'true';
 }
 
