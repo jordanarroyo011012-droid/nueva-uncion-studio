@@ -49,7 +49,7 @@ function Build {
     Push-Location -Stack BuildTemp
     Ensure-Location $ProjectRoot
 
-    $CmakeArgs = @('--preset', "windows-ci-${Target}", "-DOBS_VERSION_OVERRIDE=33.0.3-preview1")
+    $CmakeArgs = @('--preset', "windows-ci-${Target}")
 
     $CmakeBuildArgs = @('--build')
     $CmakeInstallArgs = @()

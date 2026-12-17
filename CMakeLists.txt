@@ -1,5 +1,8 @@
 cmake_minimum_required(VERSION 3.28...3.30)
 
+# Share the same version with the separately configured 32-bit capture helpers.
+set(OBS_VERSION_OVERRIDE "33.0.3-preview1" CACHE STRING "AirShift Studio version")
+
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/common/bootstrap.cmake" NO_POLICY_SCOPE)
 
 project(obs-studio VERSION ${OBS_VERSION_CANONICAL})

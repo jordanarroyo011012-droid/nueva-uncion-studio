@@ -15,13 +15,6 @@ jobs:
         with:
           submodules: recursive
           fetch-depth: 0
-      - name: Identify upstream base in tagless forks
-        shell: pwsh
-        run: |
-          $base = "f2aa9ce69caa7239ef26660b5889de4f53d9880e"
-          git merge-base --is-ancestor $base HEAD
-          if ($LASTEXITCODE) { throw "Unexpected OBS base" }
-          git tag -f 33.0.3 $base
       - uses: ./.github/actions/build-obs
         with:
           target: x64
