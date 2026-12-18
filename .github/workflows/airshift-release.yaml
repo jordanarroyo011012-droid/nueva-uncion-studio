@@ -1,0 +1,48 @@
+name: Stage AirShift Studio Preview 2 for distribution
+on:
+  push:
+    branches: [packaging/airshift-preview2]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  stage:
+    if: github.repository == 'jordanarroyo011012-droid/nueva-uncion-studio'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check both Windows artifacts and stage the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          commit=a965d4006ac739cc3c697906b31b57cc5ba332de
+          test "$(gh api "repos/$GH_REPO/actions/runs/50220197942" --jq '.conclusion + ":" + .head_sha')" = "success:$commit"
+          installer=AirShift-Studio-Setup-x64.exe
+          portable=AirShift-Studio-Portable-x64.zip
+          gh api "repos/$GH_REPO/actions/artifacts/17193263202/zip" > setup.zip
+          gh api "repos/$GH_REPO/actions/artifacts/17194586232/zip" > "$portable"
+          echo '7cd5df7db13218b981bceefcd9092260e6cb7b2b80936575a83a62c27d5d2035  setup.zip' | sha256sum -c -
+          echo "57928973a6ce7b07bb5b3f6390217d13e06795e5bc44a0121ffef3011fbfad12  $portable" | sha256sum -c -
+          unzip setup.zip "$installer"
+          unzip -tq "$portable"
+          unzip -Z1 "$portable" > files.txt
+          grep -Fx 'bin/64bit/AirShift Studio.exe' files.txt
+          if grep -Eiq '(^|/)(AirShift Studio.cmd|obs64.exe)$' files.txt; then exit 1; fi
+          sha256sum "$installer" "$portable" | tee SHA256SUMS.txt
+          cat > notes.md <<'NOTES'
+          ## AirShift Studio · Broadcast & Production
+
+          Professional Broadcasting. Without Limits.
+
+          Para Windows 10 y 11 x64. Compilación de prueba sin firma digital. Windows puede mostrar una advertencia de editor desconocido.
+
+          - **Instalador recomendado**. Cierra la versión anterior, guarda una copia de tus perfiles y ejecuta AirShift-Studio-Setup-x64.exe. Crea accesos directos en Inicio y el escritorio. Para desinstalar, usa Aplicaciones instaladas de Windows.
+          - **Portable**. Extrae todo el ZIP en una carpeta con permiso de escritura y abre bin/64bit/AirShift Studio.exe. Mantén los demás archivos en su ubicación.
+          - Ambas opciones incluyen el motor de OBS, Qt y el runtime de Visual C++ x64. No necesitas instalar OBS. Los controladores de dispositivos, el registro de cámara virtual y los complementos de terceros pueden requerir pasos adicionales.
+
+          [Pruebas automatizadas de Windows](https://github.com/jordanarroyo011012-droid/nueva-uncion-studio/actions/runs/50220197942) de instalación, accesos directos, arranque con dos escenas, inicio de grabación y desinstalación. No se han validado todas las combinaciones de hardware.
+
+          Derivado independiente de OBS Studio 33.0.3 bajo GPL. Se conservan créditos y licencias de los componentes. [Código fuente y scripts de compilación](https://github.com/jordanarroyo011012-droid/nueva-uncion-studio/tree/a965d4006ac739cc3c697906b31b57cc5ba332de). Para obtener los submódulos, clona el repositorio, cambia a ese commit y ejecuta git submodule update --init --recursive.
+          NOTES
+          gh release create airshift-33.0.3-preview2 "$installer" "$portable" SHA256SUMS.txt --draft --prerelease --target "$commit" --title 'AirShift Studio 33.0.3 Preview 2 · Windows x64' --notes-file notes.md
