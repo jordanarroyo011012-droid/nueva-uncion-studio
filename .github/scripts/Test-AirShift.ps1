@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Only runs in disposable CI after the clean Windows artifacts have been packaged.
+param([Parameter(Mandatory)][string]$Root)
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true') { throw 'CI only' }
-$root = (Resolve-Path 'build_x64/install').Path
+if (!$Root.StartsWith($env:RUNNER_TEMP)) { throw 'Expected isolated installer test' }
 $cfg = "$root/config/obs-studio"
 $video = "$env:RUNNER_TEMP/AirShift-Test"
 $bin = "$root/bin/64bit"
@@ -36,7 +37,7 @@ FPSCommon=30
 @'
 {"name":"AirTest","current_scene":"Preview A","current_program_scene":"Program B","current_transition":"Fade","transition_duration":300,"scene_order":[{"name":"Preview A"},{"name":"Program B"}],"sources":[{"id":"scene","name":"Preview A","settings":{"items":[]}},{"id":"scene","name":"Program B","settings":{"items":[]}}],"groups":[]}
 '@ | Set-Content "$cfg/basic/scenes/AirTest.json"
-$app = Start-Process "$bin/obs64.exe" -WorkingDirectory $bin -ArgumentList '--portable','--multi','--disable-updater','--startrecording' -PassThru
+$app = Start-Process "$bin/AirShift Studio.exe" -WorkingDirectory $bin -ArgumentList '--multi','--startrecording' -PassThru
 try {
     Start-Sleep -Seconds 35
     $app.Refresh()
@@ -52,5 +53,5 @@ try {
     Write-Output "Recording created $($clip.Name)"
 } finally {
     Get-Content "$cfg/logs/*.txt" -Tail 65 -ErrorAction SilentlyContinue
-    if (!$app.HasExited) { $app.Kill() }
+    if (!$app.HasExited) { $app.Kill($true); $app.WaitForExit() }
 }

@@ -21,21 +21,7 @@ jobs:
           config: RelWithDebInfo
       - name: Prepare standalone portable distribution
         shell: pwsh
-        run: |
-          $dir = "build_x64/install"
-          Copy-Item COPYING,packaging/nueva-uncion/portable_mode.txt,packaging/nueva-uncion/disable_updater.txt $dir
-          Set-Content "$dir/AirShift Studio.cmd" '@echo off','cd /d "%~dp0bin\64bit"','start "" obs64.exe --portable --disable-updater' -Encoding ascii
-          $bin = Resolve-Path "$dir/bin/64bit"
-          $test = Start-Process "$bin/obs64.exe" -WorkingDirectory $bin -ArgumentList '--version' -PassThru
-          if (!$test.WaitForExit(30000) -or $test.ExitCode) { throw "Runtime startup failed" }
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        with:
-          name: AirShift-Studio-Portable-x64
-          path: build_x64/install/
-          if-no-files-found: error
-      - name: Remove portable launcher from installer inputs
-        shell: pwsh
-        run: Remove-Item 'build_x64/install/AirShift Studio.cmd','build_x64/install/COPYING','build_x64/install/portable_mode.txt','build_x64/install/disable_updater.txt'
+        run: ./.github/scripts/Prepare-AirShift.ps1
       - name: Build and test per-user installer
         shell: pwsh
         run: |
@@ -46,29 +32,47 @@ jobs:
           }
           & $compiler packaging\nueva-uncion\setup.iss
           if ($LASTEXITCODE) { throw "ISCC failed" }
-          $setup = Get-Item packaging\nueva-uncion\Output\*.exe
+          $setup = Get-Item packaging\nueva-uncion\Output\AirShift-Studio-Setup-x64.exe
           $dest = Join-Path $env:RUNNER_TEMP 'AirShift Studio'
+          $profile = "$dest/config/obs-studio"
+          New-Item -ItemType Directory -Force -Path $profile | Out-Null
+          Set-Content "$profile/upgrade-test.txt" 'preserve'
           $argsInstall = @('/VERYSILENT','/NORESTART',('/DIR="{0}"' -f $dest))
           $proc = Start-Process $setup.FullName -ArgumentList $argsInstall -Wait -PassThru
           if ($proc.ExitCode) { throw "Setup failed: $($proc.ExitCode)" }
-          foreach ($file in @('bin/64bit/obs64.exe','bin/64bit/obs.dll',
+          foreach ($file in @('bin/64bit/AirShift Studio.exe','bin/64bit/obs.dll',
               'core/obs-outputs/obs-outputs.dll','data/obs-studio/themes/Yami_NuevaUncion.ovt',
               'data/obs-studio/locale/es-ES.ini','data/obs-studio/locale/en-US.ini',
               'core/frontend-tools/data/scripts/produccion.lua',
               'portable_mode.txt','disable_updater.txt','COPYING')) {
             if (!(Test-Path "$dest/$file")) { throw "Missing $file" }
           }
-          $info = (Get-Item "$dest/bin/64bit/obs64.exe").VersionInfo
+          $info = (Get-Item "$dest/bin/64bit/AirShift Studio.exe").VersionInfo
           if ($info.ProductName -ne 'AirShift Studio') { throw "Wrong product name" }
-          $startMenu = [Environment]::GetFolderPath('Programs')
-          if (!(Test-Path "$startMenu/AirShift Studio.lnk")) { throw "Missing AirShift shortcut" }
+          $shell = New-Object -ComObject WScript.Shell
+          $links = @([Environment]::GetFolderPath('Programs'),[Environment]::GetFolderPath('DesktopDirectory'))
+          foreach ($folder in $links) {
+            $path = "$folder/AirShift Studio.lnk"
+            if (!(Test-Path $path)) { throw "Missing $path" }
+            $link = $shell.CreateShortcut($path)
+            if ($link.TargetPath -ne "$dest\bin\64bit\AirShift Studio.exe" -or
+                $link.WorkingDirectory -ne "$dest\bin\64bit") { throw "Invalid shortcut $path" }
+          }
+          if ((Get-Content "$profile/upgrade-test.txt") -ne 'preserve') { throw 'User data overwritten' }
+          ./.github/scripts/Test-AirShift.ps1 -Root $dest
           $proc = Start-Process "$dest/unins000.exe" -ArgumentList '/VERYSILENT','/NORESTART' -Wait -PassThru
-          if ($proc.ExitCode -or (Test-Path "$dest/bin/64bit/obs64.exe")) { throw "Uninstall failed" }
+          if ($proc.ExitCode -or (Test-Path "$dest/bin/64bit/AirShift Studio.exe")) { throw "Uninstall failed" }
+          foreach ($folder in $links) {
+            if (Test-Path "$folder/AirShift Studio.lnk") { throw "Stale shortcut in $folder" }
+          }
+          if ((Get-Content "$profile/upgrade-test.txt") -ne 'preserve') { throw 'User data lost' }
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: AirShift-Studio-Installer-x64
           path: packaging/nueva-uncion/Output/*.exe
           if-no-files-found: error
-      - name: Test native window, two scenes and local recording
-        shell: pwsh
-        run: ./.github/scripts/Test-AirShift.ps1
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: AirShift-Studio-Portable-x64
+          path: build_x64/install/
+          if-no-files-found: error
